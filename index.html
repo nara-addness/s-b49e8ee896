@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI経営 実演セミナー スライド</title>
+<meta name="claude:search" content="12/18のAI経営 実演セミナーで使った165枚のスライドを、すぐ切り替えてめくれる画面。矢印キーやクリックでページ送りし、全画面表示と一覧からのジャンプができる。黒い背景にスライドを大きく映すプレゼン用のビューア。">
+<style>
+:root{color-scheme:dark;--bg:#0b0c0f;--ink:#e9eaec;--mute:#8a8f99;--acc:#2f6bff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;overflow:hidden;user-select:none}
+#stage{position:fixed;inset:0 0 44px 0;display:flex;align-items:center;justify-content:center}
+#slide{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#prev,#next{position:fixed;top:0;bottom:44px;width:30%;cursor:pointer;background:none;border:0}
+#prev{left:0;cursor:w-resize}#next{right:0;width:70%;cursor:e-resize}
+#bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#000;transition:opacity .3s}
+#bar button{height:34px;min-width:44px;padding:0 12px;border:1px solid #2a2d33;border-radius:6px;background:#16181d;color:var(--ink);font:inherit;cursor:pointer}
+#bar button:focus-visible{outline:2px solid var(--acc)}
+#num{font-variant-numeric:tabular-nums;color:var(--ink)}
+#load{color:var(--mute);font-size:13px;margin-left:auto}
+#prog{position:fixed;left:0;bottom:44px;height:2px;background:var(--acc);width:0}
+body.fs #stage{bottom:0}body.fs #prev,body.fs #next{bottom:0}
+body.fs #bar,body.fs #prog{opacity:0}body.fs #bar:hover{opacity:1}
+#grid{position:fixed;inset:0;background:var(--bg);overflow-y:auto;display:none;padding:16px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;align-content:start}
+#grid.on{display:grid}
+#grid a{display:block;color:var(--mute);text-decoration:none;font-size:12px}
+#grid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border:2px solid transparent;border-radius:4px;background:#1a1c21}
+#grid a.cur img{border-color:var(--acc)}
+#grid a:hover img{border-color:#555}
+</style>
+</head>
+<body>
+<div id="stage"><img id="slide" alt="スライド"></div>
+<button id="prev" aria-label="前のスライド"></button>
+<button id="next" aria-label="次のスライド"></button>
+<div id="prog"></div>
+<div id="bar">
+  <button id="bPrev" aria-label="前へ">◀</button>
+  <span id="num">1 / 165</span>
+  <button id="bNext" aria-label="次へ">▶</button>
+  <button id="bGrid">一覧</button>
+  <button id="bFs">全画面</button>
+  <span id="load">読み込み中…</span>
+</div>
+<div id="grid"></div>
+<script>
+{
+const N=165,src=i=>'s/'+String(i).padStart(3,'0')+'.webp';
+const $=id=>document.getElementById(id);
+const img=$('slide'),cache=new Map();let cur=1,done=0;
+const get=i=>{if(!cache.has(i)){const m=new Image();m.decoding='async';m.src=src(i);m.decode?.().catch(()=>{});cache.set(i,m)}return cache.get(i)};
+const fromHash=()=>{const m=/^#p(\d+)$/.exec(location.hash);return m?Math.min(N,Math.max(1,+m[1])):1};
+function show(i){
+  cur=Math.min(N,Math.max(1,i));
+  img.src=get(cur).src;
+  $('num').textContent=cur+' / '+N;
+  for(const k of [1,2,3,-1])if(cur+k>=1&&cur+k<=N)get(cur+k);
+  history.replaceState(null,'','#p'+cur);
+}
+const go=d=>show(cur+d);
+$('prev').onclick=$('bPrev').onclick=()=>go(-1);
+$('next').onclick=$('bNext').onclick=()=>go(1);
+async function fs(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){document.body.classList.toggle('fs')}}
+$('bFs').onclick=fs;
+document.addEventListener('fullscreenchange',()=>document.body.classList.toggle('fs',!!document.fullscreenElement));
+const grid=$('grid');
+function openGrid(){
+  if(!grid.children.length)grid.innerHTML=Array.from({length:N},(_,k)=>'<a href="#p'+(k+1)+'" data-i="'+(k+1)+'"><img loading="lazy" alt="" src="'+src(k+1)+'">'+(k+1)+'</a>').join('');
+  grid.querySelectorAll('a').forEach(a=>a.classList.toggle('cur',+a.dataset.i===cur));
+  grid.classList.add('on');grid.querySelector('a.cur')?.scrollIntoView({block:'center'});
+}
+$('bGrid').onclick=openGrid;
+grid.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();grid.classList.remove('on');show(+a.dataset.i)});
+addEventListener('keydown',e=>{
+  if(grid.classList.contains('on')){if(e.key==='Escape'||e.key==='g')grid.classList.remove('on');return}
+  const k=e.key;
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();go(1)}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();go(-1)}
+  else if(k==='Home')show(1);else if(k==='End')show(N);
+  else if(k==='f')fs();else if(k==='g')openGrid();
+});
+let tx=null;
+addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>40)go(d<0?1:-1);tx=null},{passive:true});
+addEventListener('hashchange',()=>{const i=fromHash();if(i!==cur)show(i)});
+show(fromHash());
+// 残りを順番に裏で読み込む（今のページの近くから）
+const order=[];for(let d=0;d<N;d++){if(cur+d<=N)order.push(cur+d);if(d&&cur-d>=1)order.push(cur-d)}
+let p=0;
+function next(){
+  if(p>=order.length){$('load').textContent='全165枚 読み込み済み';return}
+  const m=get(order[p++]);
+  const fin=()=>{done++;$('prog').style.width=(done/N*100)+'%';$('load').textContent='先読み '+done+' / '+N;next()};
+  if(m.complete)fin();else{m.onload=fin;m.onerror=fin}
+}
+for(let k=0;k<4;k++)next();
+}
+</script>
+</body>
+</html>
