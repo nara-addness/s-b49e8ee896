@@ -35,7 +35,7 @@ body.fs #bar,body.fs #prog{opacity:0}body.fs #bar:hover{opacity:1}
 <div id="stage"><img id="slide" alt="スライド"></div>
 <button id="prev" aria-label="前のスライド"></button>
 <button id="next" aria-label="次のスライド"></button>
-<div id="prog"></div>
+
 <div id="bar">
   <button id="bPrev" aria-label="前へ">◀</button>
   <span id="num">1 / 165</span>
@@ -92,7 +92,7 @@ let p=0;
 function next(){
   if(p>=order.length){$('load').textContent='全165枚 読み込み済み';return}
   const m=get(order[p++]);
-  const fin=()=>{done++;$('prog').style.width=(done/N*100)+'%';$('load').textContent='先読み '+done+' / '+N;next()};
+  const fin=()=>{done++;$('load').textContent='先読み '+done+' / '+N;next()};
   if(m.complete)fin();else{m.onload=fin;m.onerror=fin}
 }
 for(let k=0;k<4;k++)next();
