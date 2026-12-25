@@ -13,7 +13,8 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Hiragino Sans","Noto Sans JP","Yu Gothic UI",sans-serif;overflow:hidden;user-select:none}
 #stage{position:fixed;inset:0 0 44px 0;display:flex;align-items:center;justify-content:center}
 #slide{max-width:100%;max-height:100%;object-fit:contain;display:block}
-#prev,#next{position:fixed;top:0;bottom:44px;width:30%;cursor:pointer;background:none;border:0}
+#prev,#next{position:fixed;top:0;bottom:44px;width:30%;cursor:pointer;background:none;border:0;-webkit-tap-highlight-color:transparent}
+#prev,#next,#prev:focus,#next:focus,#prev:focus-visible,#next:focus-visible{outline:none;box-shadow:none}
 #prev{left:0;cursor:w-resize}#next{right:0;width:70%;cursor:e-resize}
 #bar{position:fixed;left:0;right:0;bottom:0;height:44px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#000;transition:opacity .3s}
 #bar button{height:34px;min-width:44px;padding:0 12px;border:1px solid #2a2d33;border-radius:6px;background:#16181d;color:var(--ink);font:inherit;cursor:pointer}
@@ -47,7 +48,7 @@ body.fs #bar,body.fs #prog{opacity:0}body.fs #bar:hover{opacity:1}
 <div id="grid"></div>
 <script>
 {
-const N=165,src=i=>'s/'+String(i).padStart(3,'0')+'.webp';
+const N=165,src=i=>'s/'+String(i).padStart(3,'0')+'.webp'+(i>150&&i<159?'?v=2':'');
 const $=id=>document.getElementById(id);
 const img=$('slide'),cache=new Map();let cur=1,done=0;
 const get=i=>{if(!cache.has(i)){const m=new Image();m.decoding='async';m.src=src(i);m.decode?.().catch(()=>{});cache.set(i,m)}return cache.get(i)};
